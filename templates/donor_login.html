@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Donor Login - Blood Connect{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="hero-section" style="padding: 3rem 0;">
+    <div class="container text-center">
+        <h1 class="fw-bold">Donor Login</h1>
+        <p class="mb-0">Access your donor dashboard to view requests and manage donations.</p>
+    </div>
+</section>
+
+<!-- Login Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="form-card">
+                    <div class="text-center mb-4">
+                        <div class="feature-icon d-inline-flex">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <h3>Welcome Back, Donor!</h3>
+                        <p class="text-muted">Login to access your donor dashboard</p>
+                    </div>
+                    
+                    <form id="donorLoginForm">
+                        <div class="mb-3">
+                            <label class="form-label">Donor ID</label>
+                            <input type="text" class="form-control" name="donor_id" placeholder="Enter your Donor ID (e.g., DONOR-001A)">
+                            <small class="text-muted">Or use your registered email below</small>
+                        </div>
+                        
+                        <div class="text-center mb-3">
+                            <span class="text-muted">— OR —</span>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" name="email" placeholder="Enter your registered email">
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary-custom btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <p class="mb-2">Not registered yet?</p>
+                        <a href="/donor/register" class="btn btn-outline-danger">
+                            <i class="fas fa-user-plus me-2"></i>Register as Donor
+                        </a>
+                    </div>
+                    
+                    <div class="alert alert-info mt-4">
+                        <h6><i class="fas fa-info-circle me-2"></i>Sample Donor Credentials</h6>
+                        <p class="mb-1 small"><strong>Donor ID:</strong> DONOR-001A</p>
+                        <p class="mb-0 small"><strong>Email:</strong> rahul.sharma@email.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('donorLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+    
+    // Remove empty fields
+    if (!data.donor_id) delete data.donor_id;
+    if (!data.email) delete data.email;
+    
+    if (!data.donor_id && !data.email) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Login Failed',
+            text: 'Please enter either Donor ID or Email Address'
+        });
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/donor/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Login Successful!',
+                text: `Welcome back, ${result.donor.name}!`,
+                showConfirmButton: false,
+                timer: 1500
+            }).then(() => {
+                window.location.href = '/donor/dashboard';
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Login Failed',
+                text: result.message
+            });
+        }
+    } catch (error) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Something went wrong. Please try again.'
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}About Blood Connect - Blood Bank Management System{% endblock %}
+
+{% block content %}
+<!-- About Hero Section -->
+<section class="hero-section" style="padding: 3rem 0;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mx-auto text-center hero-content">
+                <h1 class="hero-title">About Blood Connect</h1>
+                <p class="hero-subtitle">Building bridges between donors and those in need. Save lives through seamless blood connection.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Mission Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2 class="fw-bold mb-4">Our Mission</h2>
+                <p class="mb-3">Blood Connect is dedicated to revolutionizing blood donation and management systems. We believe that every life is valuable, and every drop of blood counts.</p>
+                <p class="mb-3">Our mission is to create a seamless platform that connects blood donors with those in urgent need of blood transfusions, making the process faster, more efficient, and more transparent.</p>
+                <p>We are committed to saving lives by bridging the gap between donors and requestors in real-time, ensuring that no patient waits unnecessarily for a life-saving blood transfusion.</p>
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+                <i class="fas fa-heart-pulse" style="font-size: 150px; color: var(--primary-red); opacity: 0.3;"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Vision Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 text-center d-none d-lg-block">
+                <i class="fas fa-globe" style="font-size: 150px; color: var(--primary-red); opacity: 0.3;"></i>
+            </div>
+            <div class="col-lg-6">
+                <h2 class="fw-bold mb-4">Our Vision</h2>
+                <p class="mb-3">We envision a world where blood donation is accessible to everyone, and no patient ever suffers due to blood unavailability.</p>
+                <p class="mb-3">By leveraging technology, we aim to create an organized, transparent, and efficient blood banking system that benefits both donors and patients.</p>
+                <p>Our goal is to make Blood Connect the go-to platform for blood donation and management across the globe.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Blood Connect Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Why Choose Blood Connect?</h2>
+            <p class="text-muted">We offer unique advantages for both donors and requestors</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h4>Real-Time Matching</h4>
+                    <p class="text-muted">Our advanced algorithm matches donors with requestors instantly based on blood type and location.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h4>Secure & Transparent</h4>
+                    <p class="text-muted">Your privacy is our priority. All transactions are secure, transparent, and compliant with regulations.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h4>Community Driven</h4>
+                    <p class="text-muted">Join a community of compassionate donors and help those in need. Every donation matters.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4>Live Inventory</h4>
+                    <p class="text-muted">Real-time blood inventory tracking ensures optimal resource management and availability.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h4>Instant Notifications</h4>
+                    <p class="text-muted">Donors and requestors receive real-time notifications about matches and updates.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h4>24/7 Support</h4>
+                    <p class="text-muted">Our dedicated team is always ready to help you with any questions or concerns.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Impact Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">Our Impact</h2>
+            <p class="text-muted">Join thousands of donors and requestors making a difference</p>
+        </div>
+        <div class="row">
+            <div class="col-md-3 text-center mb-4">
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--primary-red);">{{ stats.total_donors }}</div>
+                    <div class="stat-label">Active Donors</div>
+                </div>
+            </div>
+            <div class="col-md-3 text-center mb-4">
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--primary-red);">{{ stats.total_requests }}</div>
+                    <div class="stat-label">Blood Requests</div>
+                </div>
+            </div>
+            <div class="col-md-3 text-center mb-4">
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--primary-red);">{{ stats.fulfilled_requests }}</div>
+                    <div class="stat-label">Lives Saved</div>
+                </div>
+            </div>
+            <div class="col-md-3 text-center mb-4">
+                <div class="stat-card">
+                    <div class="stat-number" style="color: var(--primary-red);">{{ stats.total_donations }}</div>
+                    <div class="stat-label">Successful Donations</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-4">Ready to Make a Difference?</h2>
+        <p class="text-muted mb-4">Join our community of lifesavers today</p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="/donor/register" class="btn btn-hero">
+                <i class="fas fa-hand-holding-heart me-2"></i>Become a Donor
+            </a>
+            <a href="/request-blood" class="btn btn-outline-hero">
+                <i class="fas fa-tint me-2"></i>Request Blood
+            </a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Add animation to feature cards on scroll
+    const cards = document.querySelectorAll('.feature-card');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.animation = 'slideUp 0.6s ease-out forwards';
+            }
+        });
+    });
+    
+    cards.forEach(card => observer.observe(card));
+});
+</script>
+{% endblock %}

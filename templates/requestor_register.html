@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Register as Requestor - Blood Connect{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="hero-section" style="padding: 3rem 0;">
+    <div class="container text-center">
+        <h1 class="fw-bold">Register as Requestor</h1>
+        <p class="mb-0">Create an account to request blood for patients in need.</p>
+    </div>
+</section>
+
+<!-- Registration Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="form-card">
+                    <div class="text-center mb-4">
+                        <div class="feature-icon d-inline-flex">
+                            <i class="fas fa-hand-holding-medical"></i>
+                        </div>
+                        <h3>Requestor Registration</h3>
+                        <p class="text-muted">Fill in your details to request blood</p>
+                    </div>
+                    
+                    <form id="requestorRegisterForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name *</label>
+                                <input type="text" class="form-control" name="name" required placeholder="Enter your full name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email Address *</label>
+                                <input type="email" class="form-control" name="email" required placeholder="Enter your email">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" name="phone" required placeholder="Enter 10-digit mobile number">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Organization</label>
+                                <input type="text" class="form-control" name="organization" placeholder="Hospital name or Individual">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">City *</label>
+                                <input type="text" class="form-control" name="city" required placeholder="Enter your city">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">State</label>
+                                <input type="text" class="form-control" name="state" placeholder="Enter your state">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Full Address *</label>
+                            <textarea class="form-control" name="address" rows="3" required placeholder="Enter your complete address"></textarea>
+                        </div>
+                        
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                            <label class="form-check-label" for="termsCheck">
+                                I agree to provide accurate information and use this platform responsibly.
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary-custom btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Register as Requestor
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <p class="mb-0">Already registered? <a href="/requestor/login" class="text-danger">Login here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How to Request Blood</h2>
+            <p class="text-muted">Simple steps to get blood for your patient</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <span class="fw-bold text-danger" style="font-size: 1.5rem;">1</span>
+                    </div>
+                    <h5>Register</h5>
+                    <p class="text-muted">Create your requestor account</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <span class="fw-bold text-danger" style="font-size: 1.5rem;">2</span>
+                    </div>
+                    <h5>Submit Request</h5>
+                    <p class="text-muted">Fill in patient and blood details</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <span class="fw-bold text-danger" style="font-size: 1.5rem;">3</span>
+                    </div>
+                    <h5>Get Matched</h5>
+                    <p class="text-muted">Our system finds matching donors</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <span class="fw-bold text-danger" style="font-size: 1.5rem;">4</span>
+                    </div>
+                    <h5>Receive Blood</h5>
+                    <p class="text-muted">Donors contact you directly</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('requestorRegisterForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+    
+    try {
+        const response = await fetch('/api/requestor/register', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Registration Successful!',
+                html: `
+                    <p>Your requestor account has been created!</p>
+                    <p class="fw-bold text-danger">Your Requestor ID: ${result.requestor_id}</p>
+                    <p class="text-muted small">Please save this ID for future login.</p>
+                `,
+                confirmButtonText: 'Go to Login',
+                confirmButtonColor: '#dc2626'
+            }).then(() => {
+                window.location.href = '/requestor/login';
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Registration Failed',
+                text: result.message
+            });
+        }
+    } catch (error) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Something went wrong. Please try again.'
+        });
+    }
+});
+</script>
+{% endblock %}

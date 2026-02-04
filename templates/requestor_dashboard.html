@@ -1,0 +1,461 @@
+{% extends 'base.html' %}
+
+{% block title %}Requestor Dashboard - Blood Connect{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<section class="dashboard-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="fw-bold mb-2"><i class="fas fa-hand-holding-medical me-2"></i>Requestor Dashboard</h2>
+                <p class="mb-0">Welcome, <strong>{{ requestor.name }}</strong>!</p>
+                <span class="badge bg-light text-dark mt-2">
+                    <i class="fas fa-building text-danger me-1"></i>{{ requestor.organization }}
+                </span>
+                <span class="badge bg-light text-dark mt-2 ms-2">
+                    <i class="fas fa-map-marker-alt text-danger me-1"></i>{{ requestor.city }}
+                </span>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="/request-blood" class="btn btn-light me-2">
+                    <i class="fas fa-plus me-1"></i>New Request
+                </a>
+                <button onclick="logout()" class="btn btn-outline-light">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-clipboard-list fa-2x text-primary mb-2"></i>
+                <h4 class="mb-0">{{ my_requests|length }}</h4>
+                <small class="text-muted">Total Requests</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                <h4 class="mb-0">{{ my_requests|selectattr('status', 'equalto', 'pending')|list|length }}</h4>
+                <small class="text-muted">Pending Requests</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                <h4 class="mb-0">{{ my_requests|selectattr('status', 'equalto', 'fulfilled')|list|length }}</h4>
+                <small class="text-muted">Fulfilled Requests</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column - My Requests -->
+        <div class="col-lg-8">
+            <!-- My Blood Requests -->
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0">
+                        <i class="fas fa-clipboard-list text-primary me-2"></i>My Blood Requests
+                    </h4>
+                    <a href="/request-blood" class="btn btn-primary-custom btn-sm">
+                        <i class="fas fa-plus me-1"></i>New Request
+                    </a>
+                </div>
+                
+                {% if my_requests %}
+                    <div class="requests-list">
+                        {% for request in my_requests %}
+                        <div class="request-card urgency-{{ request.urgency }}">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="urgency-badge urgency-{{ request.urgency }} me-2">
+                                            {{ request.urgency.upper() }}
+                                        </span>
+                                        <span class="badge bg-danger">{{ request.blood_type }}</span>
+                                        <span class="ms-2 badge bg-{{ 'success' if request.status == 'fulfilled' else 'warning' if request.status == 'pending' else 'secondary' }}">
+                                            {{ request.status.title() }}
+                                        </span>
+                                    </div>
+                                    <h5 class="mb-1">{{ request.patient_name }}</h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-hospital me-1"></i> {{ request.hospital_name }}<br>
+                                        <i class="fas fa-map-marker-alt me-1"></i> {{ request.city }}
+                                    </p>
+                                    <div class="mb-2">
+                                        <div class="progress" style="height: 25px;">
+                                            {% set percentage = (request.units_received / request.units_needed * 100)|round|int if request.units_needed > 0 else 0 %}
+                                            <div class="progress-bar bg-success" role="progressbar" data-percentage="{{ percentage }}" aria-valuenow="{{ request.units_received }}" aria-valuemin="0" aria-valuemax="{{ request.units_needed }}">
+                                                <strong>{{ request.units_received }}/{{ request.units_needed }} units ({{ percentage }}%)</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-2 text-sm">
+                                        {% if request.status == 'fulfilled' %}
+                                            <span class="badge bg-success">✓ REQUEST FULFILLED</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">{{ request.units_needed - request.units_received }} units still needed</span>
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted">
+                                        Requested on: {{ request.created_at[:10] }}
+                                    </small>
+                                </div>
+                                <div class="col-md-4 d-flex align-items-center justify-content-md-end mt-3 mt-md-0 gap-2">
+                                    {% if request.status == 'pending' %}
+                                    <button class="btn btn-success btn-sm mb-2 donate-inventory-btn" 
+                                            data-request-id="{{ request.request_id }}" 
+                                            data-blood-type="{{ request.blood_type }}" 
+                                            data-units="{{ request.units_needed - request.units_received }}">
+                                        <i class="fas fa-warehouse me-1"></i>From Inventory
+                                    </button>
+                                    {% endif %}
+                                    {% if request.status == 'fulfilled' and request.accepted_donors|length > 0 %}
+                                    <button class="btn btn-info btn-sm mb-2" 
+                                            onclick="viewDonorDetails('{{ request.request_id }}')">
+                                        <i class="fas fa-users me-1"></i>View Donors
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <!-- Accepted Donors Section -->
+                            {% if request.accepted_donors %}
+                            <div class="mt-3 pt-3 border-top">
+                                <h6 class="text-success mb-2">
+                                    <i class="fas fa-check-circle me-1"></i>Donors Ready to Help:
+                                </h6>
+                                {% for donor in request.accepted_donors %}
+                                <div class="alert alert-success mb-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <strong>{{ donor.donor_name }}</strong> 
+                                            <span class="badge bg-danger ms-1">{{ donor.donor_blood_type }}</span>
+                                            <span class="badge bg-primary ms-1">{{ donor.units_donated }} unit(s)</span>
+                                            <br>
+                                            <small>
+                                                <i class="fas fa-phone me-1"></i>{{ donor.donor_phone }} | 
+                                                <i class="fas fa-envelope me-1"></i>{{ donor.donor_email }}
+                                            </small>
+                                        </div>
+                                        <span class="badge bg-success">{{ donor.status.title() }}</span>
+                                    </div>
+                                    <small class="text-muted">Accepted on: {{ donor.accepted_at[:10] }}</small>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-clipboard fa-3x text-muted mb-3"></i>
+                        <h5>No Blood Requests Yet</h5>
+                        <p class="text-muted">You haven't created any blood requests yet.</p>
+                        <a href="/request-blood" class="btn btn-primary-custom">
+                            <i class="fas fa-plus me-1"></i>Create Your First Request
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column - Notifications & Quick Actions -->
+        <div class="col-lg-4">
+            <!-- Notifications -->
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-bell text-warning me-2"></i>Notifications
+                    </h5>
+                    {% if notifications %}
+                    <button onclick="markAllRead()" class="btn btn-sm btn-outline-secondary">Mark All Read</button>
+                    {% endif %}
+                </div>
+                
+                <div class="notifications-list" style="max-height: 300px; overflow-y: auto;">
+                    {% if notifications %}
+                        {% for notif in notifications %}
+                        <div class="notification-item {{ 'unread' if not notif.read }}">
+                            <small class="text-muted">{{ notif.created_at[:10] }}</small>
+                            <p class="mb-0 small">{{ notif.message }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center mb-0">No notifications</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="dashboard-card mt-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-user text-primary me-2"></i>My Profile
+                </h5>
+                <div class="mb-3">
+                    <label class="text-muted small">Full Name</label>
+                    <p class="mb-1 fw-bold">{{ requestor.name }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Email</label>
+                    <p class="mb-1">{{ requestor.email }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Phone</label>
+                    <p class="mb-1">{{ requestor.phone }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Organization</label>
+                    <p class="mb-1">{{ requestor.organization }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Address</label>
+                    <p class="mb-1">{{ requestor.address }}</p>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="dashboard-card mt-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-bolt text-warning me-2"></i>Quick Actions
+                </h5>
+                <div class="d-grid gap-2">
+                    <a href="/request-blood" class="btn btn-danger">
+                        <i class="fas fa-plus me-1"></i>Request Blood
+                    </a>
+                    <a href="/inventory" class="btn btn-outline-primary">
+                        <i class="fas fa-chart-bar me-1"></i>Check Inventory
+                    </a>
+                    <a href="/find-donors" class="btn btn-outline-success">
+                        <i class="fas fa-search me-1"></i>Find Donors
+                    </a>
+                </div>
+            </div>
+
+            <!-- Blood Compatibility Info -->
+            <div class="dashboard-card mt-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-info-circle text-info me-2"></i>Blood Compatibility
+                </h5>
+                <div class="small">
+                    <p class="mb-2"><strong>O-</strong> - Universal Donor</p>
+                    <p class="mb-2"><strong>AB+</strong> - Universal Recipient</p>
+                    <p class="mb-0 text-muted">Our system automatically matches compatible blood types.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Donate from inventory
+async function donateFromInventory(requestId, bloodType, unitsNeeded) {
+    const { value: units } = await Swal.fire({
+        title: 'Donate from Inventory',
+        html: `
+            <p>Request needs <strong>${unitsNeeded}</strong> more units of <strong>${bloodType}</strong></p>
+            <p>How many units would you like to allocate from inventory?</p>
+        `,
+        input: 'number',
+        inputLabel: 'Units to donate',
+        inputValue: Math.min(unitsNeeded, 1),
+        inputAttributes: {
+            min: 1,
+            max: unitsNeeded,
+            step: 1
+        },
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Donate from Inventory'
+    });
+    
+    if (units) {
+        try {
+            const response = await fetch('/api/inventory/donate-to-request', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    request_id: requestId,
+                    blood_type: bloodType,
+                    units: parseInt(units)
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Success!',
+                    text: data.message,
+                    confirmButtonColor: '#dc2626'
+                }).then(() => {
+                    window.location.reload();
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: data.message
+                });
+            }
+        } catch (error) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Error',
+                text: 'Something went wrong. Please try again.'
+            });
+        }
+    }
+}
+
+// Logout
+async function logout() {
+    const result = await Swal.fire({
+        title: 'Logout?',
+        text: 'Are you sure you want to logout?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Yes, logout'
+    });
+    
+    if (result.isConfirmed) {
+        try {
+            await fetch('/api/requestor/logout', { method: 'POST' });
+            window.location.href = '/';
+        } catch (error) {
+            window.location.href = '/';
+        }
+    }
+}
+
+// Mark all notifications as read
+async function markAllRead() {
+    Swal.fire({
+        icon: 'success',
+        title: 'Notifications Marked as Read',
+        showConfirmButton: false,
+        timer: 1500
+    });
+}
+
+// Handle donate from inventory buttons
+document.addEventListener('DOMContentLoaded', function() {
+    // Set progress bar widths
+    document.querySelectorAll('.progress-bar[data-percentage]').forEach(bar => {
+        const percentage = bar.getAttribute('data-percentage');
+        bar.style.width = percentage + '%';
+    });
+    
+    // Handle donate from inventory button clicks
+    document.querySelectorAll('.donate-inventory-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const requestId = this.getAttribute('data-request-id');
+            const bloodType = this.getAttribute('data-blood-type');
+            const units = this.getAttribute('data-units');
+            donateFromInventory(requestId, bloodType, parseInt(units));
+        });
+    });
+});
+
+// View donor details for a fulfilled request
+async function viewDonorDetails(requestId) {
+    try {
+        const response = await fetch(`/api/request/${requestId}/donors`);
+        const result = await response.json();
+        
+        if (result.success && result.donors.length > 0) {
+            let donorHTML = '<div class="donor-details-list">';
+            
+            result.donors.forEach(donor => {
+                donorHTML += `
+                    <div class="donor-card mb-3 p-3" style="border: 1px solid #dee2e6; border-radius: 8px;">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h6 class="fw-bold mb-1">
+                                    <i class="fas fa-user-circle text-danger me-2"></i>
+                                    ${donor.name}
+                                </h6>
+                                <p class="mb-1 text-muted">
+                                    <strong>Blood Type:</strong> <span class="badge bg-danger">${donor.blood_type}</span>
+                                </p>
+                                <p class="mb-1 text-muted">
+                                    <strong>Units Donated:</strong> <span class="badge bg-success">${donor.units_donated}</span>
+                                </p>
+                                <p class="mb-1 text-muted">
+                                    <i class="fas fa-phone me-1"></i>${donor.phone}
+                                </p>
+                                <p class="mb-1 text-muted">
+                                    <i class="fas fa-envelope me-1"></i>${donor.email}
+                                </p>
+                                <p class="mb-0 text-muted">
+                                    <i class="fas fa-map-marker-alt me-1"></i>${donor.city}
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <small class="text-muted d-block">Donated on:</small>
+                                <strong>${new Date(donor.donated_at).toLocaleDateString()}</strong>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            donorHTML += '</div>';
+            
+            Swal.fire({
+                title: `<i class="fas fa-heart text-danger me-2"></i>Donors Who Helped`,
+                html: `
+                    <div style="text-align: left;">
+                        <p class="mb-3"><strong>Request Details:</strong></p>
+                        <div class="mb-3" style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                            <p class="mb-1"><strong>Patient:</strong> ${result.patient_name}</p>
+                            <p class="mb-1"><strong>Blood Type:</strong> <span class="badge bg-danger">${result.blood_type}</span></p>
+                            <p class="mb-1"><strong>Units Required:</strong> ${result.units_needed}</p>
+                            <p class="mb-0"><strong>Units Received:</strong> <span class="badge bg-success">${result.units_received}</span></p>
+                        </div>
+                        <p class="mb-2"><strong>Donors (${result.total_donors}):</strong></p>
+                        ${donorHTML}
+                    </div>
+                `,
+                icon: 'success',
+                confirmButtonText: 'Close',
+                width: '600px',
+                customClass: {
+                    htmlContainer: 'text-start'
+                }
+            });
+        } else {
+            Swal.fire({
+                icon: 'info',
+                title: 'No Donors Found',
+                text: 'No donors have contributed to this request yet.'
+            });
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to load donor details.'
+        });
+    }
+}
+</script>
+{% endblock %}
+

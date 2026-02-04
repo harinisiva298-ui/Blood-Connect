@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Blood Connect{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<section class="dashboard-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="fw-bold mb-2"><i class="fas fa-cog me-2"></i>Admin Dashboard</h2>
+                <p class="mb-0">System overview and management</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="/" class="btn btn-light">
+                    <i class="fas fa-home me-1"></i>Home
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h4 class="mb-0">{{ stats.total_donors }}</h4>
+                <small class="text-muted">Total Donors</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-user-injured fa-2x text-warning mb-2"></i>
+                <h4 class="mb-0">{{ stats.total_requestors }}</h4>
+                <small class="text-muted">Total Requestors</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-clipboard-list fa-2x text-info mb-2"></i>
+                <h4 class="mb-0">{{ stats.total_requests }}</h4>
+                <small class="text-muted">Total Requests</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-heart fa-2x text-success mb-2"></i>
+                <h4 class="mb-0">{{ stats.total_donations }}</h4>
+                <small class="text-muted">Total Donations</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Request Status -->
+            <div class="dashboard-card">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-chart-bar text-primary me-2"></i>Request Statistics
+                </h4>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="card bg-warning text-white">
+                            <div class="card-body text-center">
+                                <h3>{{ stats.pending_requests }}</h3>
+                                <p class="mb-0">Pending</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-success text-white">
+                            <div class="card-body text-center">
+                                <h3>{{ stats.fulfilled_requests }}</h3>
+                                <p class="mb-0">Fulfilled</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-info text-white">
+                            <div class="card-body text-center">
+                                <h3>{{ stats.total_requests - stats.pending_requests - stats.fulfilled_requests }}</h3>
+                                <p class="mb-0">Cancelled</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Blood Requests -->
+            <div class="dashboard-card mt-4">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-list text-danger me-2"></i>All Blood Requests
+                </h4>
+                <div id="all-requests">
+                    <p class="text-muted text-center">Loading requests...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Inventory Status -->
+            <div class="dashboard-card">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-tint text-danger me-2"></i>Inventory Status
+                </h4>
+                <div id="inventory-status">
+                    {% for blood_type, data in stats.inventory.items() %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 p-2 rounded" 
+                         style="background: {% if data.units > 30 %}#d1fae5{% elif data.units > 15 %}#fef3c7{% else %}#fee2e2{% endif %}">
+                        <span class="fw-bold">{{ blood_type }}</span>
+                        <span class="{% if data.units > 30 %}text-success{% elif data.units > 15 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ data.units }} units
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <a href="/inventory" class="btn btn-outline-primary btn-sm w-100 mt-3">
+                    <i class="fas fa-chart-bar me-1"></i>View Full Inventory
+                </a>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="dashboard-card mt-4">
+                <h4 class="fw-bold mb-3">
+                    <i class="fas fa-bolt text-warning me-2"></i>Quick Actions
+                </h4>
+                <div class="d-grid gap-2">
+                    <a href="/donor/register" class="btn btn-outline-danger">
+                        <i class="fas fa-user-plus me-1"></i>Add New Donor
+                    </a>
+                    <a href="/request-blood" class="btn btn-outline-primary">
+                        <i class="fas fa-plus me-1"></i>Create Request
+                    </a>
+                    <a href="/inventory" class="btn btn-outline-success">
+                        <i class="fas fa-warehouse me-1"></i>Manage Inventory
+                    </a>
+                    <a href="/find-donors" class="btn btn-outline-info">
+                        <i class="fas fa-search me-1"></i>Find Donors
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Load all requests
+async function loadAllRequests() {
+    try {
+        const response = await fetch('/api/blood-requests');
+        const data = await response.json();
+        
+        const requestsContainer = document.getElementById('all-requests');
+        
+        if (data.success && data.requests.length > 0) {
+            let html = '<div class="table-responsive"><table class="table table-hover"><thead><tr><th>ID</th><th>Patient</th><th>Type</th><th>Units</th><th>Status</th><th>Date</th></tr></thead><tbody>';
+            
+            data.requests.forEach(req => {
+                const statusBadge = req.status === 'fulfilled' ? 'bg-success' : 
+                                  req.status === 'pending' ? 'bg-warning' : 'bg-secondary';
+                
+                html += `
+                    <tr>
+                        <td><small>${req.request_id}</small></td>
+                        <td>${req.patient_name}</td>
+                        <td><span class="badge bg-danger">${req.blood_type}</span></td>
+                        <td>${req.units_received}/${req.units_needed}</td>
+                        <td><span class="badge ${statusBadge}">${req.status}</span></td>
+                        <td><small>${req.created_at.substring(0, 10)}</small></td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table></div>';
+            requestsContainer.innerHTML = html;
+        } else {
+            requestsContainer.innerHTML = '<p class="text-muted text-center">No requests found</p>';
+        }
+    } catch (error) {
+        console.error('Error loading requests:', error);
+        document.getElementById('all-requests').innerHTML = '<p class="text-muted text-center">Error loading requests</p>';
+    }
+}
+
+// Load data on page load
+document.addEventListener('DOMContentLoaded', () => {
+    loadAllRequests();
+});
+</script>
+{% endblock %}

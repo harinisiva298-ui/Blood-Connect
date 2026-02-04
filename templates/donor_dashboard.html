@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+
+{% block title %}Donor Dashboard - Blood Connect{% endblock %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<section class="dashboard-header">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2 class="fw-bold mb-2"><i class="fas fa-hand-holding-heart me-2"></i>Donor Dashboard</h2>
+                <p class="mb-0">Welcome back, <strong>{{ donor.name }}</strong>!</p>
+                <span class="badge bg-light text-dark mt-2">
+                    <i class="fas fa-tint text-danger me-1"></i>Blood Type: {{ donor.blood_type }}
+                </span>
+                <span class="badge bg-light text-dark mt-2 ms-2">
+                    <i class="fas fa-map-marker-alt text-danger me-1"></i>{{ donor.city }}
+                </span>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="/" class="btn btn-light me-2">
+                    <i class="fas fa-home me-1"></i>Home
+                </a>
+                <button onclick="logout()" class="btn btn-outline-light">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Donor Info Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-tint fa-2x text-danger mb-2"></i>
+                <h4 class="mb-0">{{ donor.blood_type }}</h4>
+                <small class="text-muted">Blood Type</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-donate fa-2x text-success mb-2"></i>
+                <h4 class="mb-0">{{ donor.total_donations }}</h4>
+                <small class="text-muted">Total Donations</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                <h4 class="mb-0">{{ donor.last_donation_date[:10] if donor.last_donation_date != 'Never' else 'Never' }}</h4>
+                <small class="text-muted">Last Donation</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="dashboard-card text-center">
+                <i class="fas fa-id-card fa-2x text-warning mb-2"></i>
+                <h6 class="mb-0">{{ donor.donor_id }}</h6>
+                <small class="text-muted">Donor ID</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column - Blood Requests -->
+        <div class="col-lg-8">
+            <!-- Matching Blood Requests -->
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0">
+                        <i class="fas fa-bell text-danger me-2"></i>Matching Blood Requests
+                    </h4>
+                    <span class="badge bg-danger">{{ compatible_requests|length }} Requests</span>
+                </div>
+                
+                {% if compatible_requests %}
+                    <div class="requests-list">
+                        {% for request in compatible_requests %}
+                        <div class="request-card urgency-{{ request.urgency }}" id="request-{{ request.request_id }}">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="urgency-badge urgency-{{ request.urgency }} me-2">
+                                            {{ request.urgency.upper() }}
+                                        </span>
+                                        <span class="badge bg-danger">{{ request.blood_type }}</span>
+                                        <span class="ms-2 text-muted">
+                                            <i class="fas fa-clock me-1"></i>{{ request.created_at[:10] }}
+                                        </span>
+                                    </div>
+                                    <h5 class="mb-1">{{ request.patient_name }}</h5>
+                                    <p class="text-muted mb-2">
+                                        <i class="fas fa-hospital me-1"></i> {{ request.hospital_name }}<br>
+                                        <i class="fas fa-map-marker-alt me-1"></i> {{ request.city }}
+                                    </p>
+                                    <p class="mb-1">
+                                        <strong>{{ request.units_needed }}</strong> units needed 
+                                        <span class="text-muted">|</span> 
+                                        <strong>{{ request.units_received }}</strong> received
+                                    </p>
+                                    {% set remaining_units = request.units_needed - request.units_received %}
+                                    {% if remaining_units > 0 %}
+                                    <div class="progress mb-2" style="height: 20px;">
+                                        {% set percentage = (request.units_received / request.units_needed * 100)|round|int %}
+                                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ percentage }}%" aria-valuenow="{{ request.units_received }}" aria-valuemin="0" aria-valuemax="{{ request.units_needed }}">
+                                            {{ percentage }}% complete
+                                        </div>
+                                    </div>
+                                    <p class="small text-danger mb-0">
+                                        <i class="fas fa-exclamation-circle me-1"></i>
+                                        <strong>{{ remaining_units }} unit(s) still needed</strong>
+                                    </p>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4 d-flex align-items-center justify-content-md-end mt-3 mt-md-0">
+                                    <button onclick="acceptRequest('{{ request.request_id }}')" class="btn btn-primary-custom">
+                                        <i class="fas fa-check-circle me-1"></i>Accept Request
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <h5>No Matching Requests</h5>
+                        <p class="text-muted">There are currently no blood requests matching your blood type.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Donation History -->
+            <div class="dashboard-card mt-4">
+                <h4 class="fw-bold mb-4">
+                    <i class="fas fa-history text-primary me-2"></i>My Donation History
+                </h4>
+                
+                {% if donation_history %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Patient</th>
+                                    <th>Hospital</th>
+                                    <th>Units</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for donation in donation_history %}
+                                <tr>
+                                    <td>{{ donation.accepted_at[:10] }}</td>
+                                    <td>{{ blood_requests_db[donation.request_id].patient_name if donation.request_id in blood_requests_db else 'Unknown' }}</td>
+                                    <td>{{ blood_requests_db[donation.request_id].hospital_name if donation.request_id in blood_requests_db else 'Unknown' }}</td>
+                                    <td><strong>{{ donation.units_donated }}</strong></td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if donation.status == 'completed' else 'warning' }}">
+                                            {{ donation.status.title() }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">No donations yet. Accept a request to start saving lives!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column - Notifications & Profile -->
+        <div class="col-lg-4">
+            <!-- Notifications -->
+            <div class="dashboard-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">
+                        <i class="fas fa-bell text-warning me-2"></i>Notifications
+                    </h5>
+                    {% if notifications %}
+                    <button onclick="markAllRead()" class="btn btn-sm btn-outline-secondary">Mark All Read</button>
+                    {% endif %}
+                </div>
+                
+                <div class="notifications-list" style="max-height: 300px; overflow-y: auto;">
+                    {% if notifications %}
+                        {% for notif in notifications %}
+                        <div class="notification-item {{ 'unread' if not notif.read }}">
+                            <small class="text-muted">{{ notif.created_at[:10] }}</small>
+                            <p class="mb-0 small">{{ notif.message }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center mb-0">No notifications</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Profile Card -->
+            <div class="dashboard-card mt-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-user text-primary me-2"></i>My Profile
+                </h5>
+                <div class="mb-3">
+                    <label class="text-muted small">Full Name</label>
+                    <p class="mb-1 fw-bold">{{ donor.name }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Email</label>
+                    <p class="mb-1">{{ donor.email }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Phone</label>
+                    <p class="mb-1">{{ donor.phone }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Address</label>
+                    <p class="mb-1">{{ donor.address }}</p>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Medical Conditions</label>
+                    <p class="mb-1">{{ donor.medical_conditions or 'None' }}</p>
+                </div>
+                <button class="btn btn-outline-primary btn-sm w-100" onclick="editProfile()">
+                    <i class="fas fa-edit me-1"></i>Edit Profile
+                </button>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="dashboard-card mt-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="fas fa-bolt text-warning me-2"></i>Quick Actions
+                </h5>
+                <div class="d-grid gap-2">
+                    <a href="/inventory" class="btn btn-outline-danger">
+                        <i class="fas fa-chart-bar me-1"></i>View Blood Inventory
+                    </a>
+                    <a href="/find-donors" class="btn btn-outline-primary">
+                        <i class="fas fa-search me-1"></i>Find Blood Requests
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Accept blood request
+async function acceptRequest(requestId) {
+    // First, get the request details to show units needed
+    try {
+        const response = await fetch(`/api/blood-request/${requestId}`);
+        const data = await response.json();
+        const request = data.request;
+        const unitsNeeded = request.units_needed - request.units_received;
+        
+        // Show modal to ask for units
+        const result = await Swal.fire({
+            title: 'How Many Units Can You Donate?',
+            html: `
+                <div style="text-align: left;">
+                    <div class="alert alert-info mb-3">
+                        <p class="mb-1"><strong>Patient:</strong> ${request.patient_name}</p>
+                        <p class="mb-1"><strong>Hospital:</strong> ${request.hospital_name}</p>
+                        <p class="mb-1"><strong>Blood Type:</strong> <span class="badge bg-danger">${request.blood_type}</span></p>
+                        <p class="mb-0"><strong>Total Units:</strong> ${request.units_needed} | <strong>Received:</strong> ${request.units_received} | <strong>Remaining:</strong> <span class="badge bg-warning text-dark">${unitsNeeded} units</span></p>
+                    </div>
+                    <label class="form-label"><strong>How many units can you donate?</strong></label>
+                    <input type="number" id="unitsInput" class="form-control" min="1" max="${unitsNeeded}" value="1" placeholder="Enter number of units">
+                </div>
+            `,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#6b7280',
+            confirmButtonText: 'Confirm & Donate',
+            cancelButtonText: 'Cancel',
+            didOpen: () => {
+                document.getElementById('unitsInput').focus();
+            },
+            preConfirm: () => {
+                const units = document.getElementById('unitsInput').value;
+                if (!units || units < 1) {
+                    Swal.showValidationMessage('Please enter at least 1 unit');
+                    return false;
+                }
+                if (units > unitsNeeded) {
+                    Swal.showValidationMessage(`Cannot donate more than ${unitsNeeded} units needed`);
+                    return false;
+                }
+                return units;
+            }
+        });
+        
+        if (result.isConfirmed && result.value) {
+            const units = result.value;
+            try {
+                const donationResponse = await fetch('/api/donation/accept', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ 
+                        request_id: requestId,
+                        units_donated: parseInt(units) // Convert to integer
+                    })
+                });
+                
+                const donationData = await donationResponse.json();
+                
+                if (donationData.success) {
+                    const remaining = donationData.remaining_units;
+                    const received = donationData.units_received;
+                    const total = donationData.units_needed;
+                    let successMessage = `✅ You have donated ${units} unit(s)!\n\n`;
+                    successMessage += `Request Status:\n`;
+                    successMessage += `Total Required: ${total} units\n`;
+                    successMessage += `Received: ${received} units\n`;
+                    
+                    if (remaining > 0) {
+                        successMessage += `Remaining: ${remaining} unit(s) still needed`;
+                    } else {
+                        successMessage += `🎉 Request has been fully fulfilled!`;
+                    }
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Request Accepted!',
+                        text: successMessage,
+                        confirmButtonColor: '#dc2626'
+                    }).then(() => {
+                        // Remove the request card from the list
+                        const requestCard = document.getElementById(`request-${requestId}`);
+                        if (requestCard) {
+                            requestCard.remove();
+                        }
+                        // Reload page after a delay to update stats
+                        setTimeout(() => window.location.reload(), 1500);
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: donationData.message
+                    });
+                }
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Something went wrong. Please try again.'
+                });
+            }
+        }
+    } catch (error) {
+        console.error('Error fetching request details:', error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Failed to load request details. Please try again.'
+        });
+    }
+}
+
+// Logout
+async function logout() {
+    const result = await Swal.fire({
+        title: 'Logout?',
+        text: 'Are you sure you want to logout?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#6b7280',
+        confirmButtonText: 'Yes, logout'
+    });
+    
+    if (result.isConfirmed) {
+        try {
+            await fetch('/api/donor/logout', { method: 'POST' });
+            window.location.href = '/';
+        } catch (error) {
+            window.location.href = '/';
+        }
+    }
+}
+
+// Mark all notifications as read
+async function markAllRead() {
+    // Implementation for marking notifications as read
+    Swal.fire({
+        icon: 'success',
+        title: 'Notifications Marked as Read',
+        showConfirmButton: false,
+        timer: 1500
+    });
+}
+
+// Edit profile
+function editProfile() {
+    Swal.fire({
+        title: 'Edit Profile',
+        text: 'Profile editing feature coming soon!',
+        icon: 'info',
+        confirmButtonColor: '#dc2626'
+    });
+}
+</script>
+{% endblock %}

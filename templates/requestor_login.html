@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Requestor Login - Blood Connect{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="hero-section" style="padding: 3rem 0;">
+    <div class="container text-center">
+        <h1 class="fw-bold">Requestor Login</h1>
+        <p class="mb-0">Access your dashboard to manage blood requests.</p>
+    </div>
+</section>
+
+<!-- Login Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="form-card">
+                    <div class="text-center mb-4">
+                        <div class="feature-icon d-inline-flex">
+                            <i class="fas fa-hand-holding-medical"></i>
+                        </div>
+                        <h3>Welcome Back!</h3>
+                        <p class="text-muted">Login to manage your blood requests</p>
+                    </div>
+                    
+                    <form id="requestorLoginForm">
+                        <div class="mb-3">
+                            <label class="form-label">Requestor ID</label>
+                            <input type="text" class="form-control" name="requestor_id" placeholder="Enter your Requestor ID (e.g., REQTR-001A)">
+                            <small class="text-muted">Or use your registered email below</small>
+                        </div>
+                        
+                        <div class="text-center mb-3">
+                            <span class="text-muted">— OR —</span>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" name="email" placeholder="Enter your registered email">
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary-custom btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>Login
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <div class="text-center mt-4">
+                        <p class="mb-2">Not registered yet?</p>
+                        <a href="/requestor/register" class="btn btn-outline-danger">
+                            <i class="fas fa-user-plus me-2"></i>Register as Requestor
+                        </a>
+                    </div>
+                    
+                    <div class="alert alert-info mt-4">
+                        <h6><i class="fas fa-info-circle me-2"></i>Sample Requestor Credentials</h6>
+                        <p class="mb-1 small"><strong>Requestor ID:</strong> REQTR-001A</p>
+                        <p class="mb-0 small"><strong>Email:</strong> anil.mehta@hospital.com</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('requestorLoginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+    
+    // Remove empty fields
+    if (!data.requestor_id) delete data.requestor_id;
+    if (!data.email) delete data.email;
+    
+    if (!data.requestor_id && !data.email) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Login Failed',
+            text: 'Please enter either Requestor ID or Email Address'
+        });
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/requestor/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Login Successful!',
+                text: `Welcome back, ${result.requestor.name}!`,
+                showConfirmButton: false,
+                timer: 1500
+            }).then(() => {
+                window.location.href = '/requestor/dashboard';
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Login Failed',
+                text: result.message
+            });
+        }
+    } catch (error) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Something went wrong. Please try again.'
+        });
+    }
+});
+</script>
+{% endblock %}

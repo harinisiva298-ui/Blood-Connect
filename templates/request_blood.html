@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+
+{% block title %}Request Blood - Blood Connect{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="hero-section" style="padding: 3rem 0;">
+    <div class="container text-center">
+        <h1 class="fw-bold">Request Blood</h1>
+        <p class="mb-0">Submit a blood request and connect with donors quickly.</p>
+    </div>
+</section>
+
+<!-- Request Form -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="form-card">
+                    <div class="text-center mb-4">
+                        <div class="feature-icon d-inline-flex">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <h3>Blood Request Form</h3>
+                        <p class="text-muted">Fill in the details to request blood for a patient</p>
+                    </div>
+                    
+                    <form id="bloodRequestForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Patient Name *</label>
+                                <input type="text" class="form-control" name="patient_name" required placeholder="Enter patient's full name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Patient Age</label>
+                                <input type="number" class="form-control" name="patient_age" placeholder="Enter patient's age">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Blood Type Required *</label>
+                                <select class="form-select" name="blood_type" required>
+                                    <option value="">Select Blood Type</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Units Needed *</label>
+                                <input type="number" class="form-control" name="units_needed" required min="1" placeholder="Number of units required">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Urgency Level *</label>
+                                <select class="form-select" name="urgency" required>
+                                    <option value="normal">Normal</option>
+                                    <option value="urgent">Urgent</option>
+                                    <option value="critical">Critical</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Hospital Name *</label>
+                                <input type="text" class="form-control" name="hospital_name" required placeholder="Enter hospital name">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">City *</label>
+                                <input type="text" class="form-control" name="city" required placeholder="Enter city">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Contact Phone *</label>
+                                <input type="tel" class="form-control" name="contact_phone" required placeholder="Enter contact phone number">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Hospital Address</label>
+                            <textarea class="form-control" name="hospital_address" rows="2" placeholder="Enter hospital address"></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Contact Email</label>
+                            <input type="email" class="form-control" name="contact_email" placeholder="Enter contact email">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Reason for Blood Request</label>
+                            <textarea class="form-control" name="reason" rows="2" placeholder="Briefly describe why blood is needed (e.g., surgery, accident, etc.)"></textarea>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Additional Notes</label>
+                            <textarea class="form-control" name="notes" rows="2" placeholder="Any additional information"></textarea>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary-custom btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Blood Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Info Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">What Happens Next?</h2>
+            <p class="text-muted">After submitting your request</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h5>1. Matching</h5>
+                    <p class="text-muted">Our system finds donors with compatible blood types in your area.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bell"></i>
+                    </div>
+                    <h5>2. Notification</h5>
+                    <p class="text-muted">Matching donors receive notifications about your request.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <h5>3. Acceptance</h5>
+                    <p class="text-muted">When a donor accepts, you get their contact details instantly.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h5>4. Donation</h5>
+                    <p class="text-muted">Donor visits the hospital and donates blood for the patient.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Emergency Contact -->
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card border-danger">
+                    <div class="card-body text-center p-5">
+                        <i class="fas fa-ambulance fa-3x text-danger mb-3"></i>
+                        <h3 class="text-danger">Emergency?</h3>
+                        <p class="mb-3">For immediate blood requirements, contact our emergency helpline</p>
+                        <h4 class="text-danger fw-bold">
+                            <i class="fas fa-phone me-2"></i>+91 1800-BLOOD-HELP
+                        </h4>
+                        <p class="text-muted mt-3">Available 24/7 | Toll Free</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('bloodRequestForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+    
+    // Convert units_needed to number
+    data.units_needed = parseInt(data.units_needed);
+    
+    try {
+        const response = await fetch('/api/blood-request', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            Swal.fire({
+                icon: 'success',
+                title: 'Request Submitted!',
+                html: `
+                    <p>Your blood request has been submitted successfully!</p>
+                    <p class="fw-bold text-danger">Request ID: ${result.request_id}</p>
+                    <p class="text-muted small">${result.matching_donors_count} matching donors have been notified.</p>
+                    <p class="text-muted small">You will be notified when donors accept your request.</p>
+                `,
+                confirmButtonText: 'View My Requests',
+                confirmButtonColor: '#dc2626',
+                showCancelButton: true,
+                cancelButtonText: 'Submit Another',
+                cancelButtonColor: '#6b7280'
+            }).then((swalResult) => {
+                if (swalResult.isConfirmed) {
+                    window.location.href = '/requestor/login';
+                } else {
+                    e.target.reset();
+                }
+            });
+        } else {
+            Swal.fire({
+                icon: 'error',
+                title: 'Request Failed',
+                text: result.message
+            });
+        }
+    } catch (error) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'Something went wrong. Please try again.'
+        });
+    }
+});
+</script>
+{% endblock %}
